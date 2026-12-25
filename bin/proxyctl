@@ -146,8 +146,11 @@ start ()
 
 		# Connecting/re-connecting vhost-proxy to the project network
 		local network="${project_name}_default"
-		# Making sure the network exists
-		docker network create "$network" >/dev/null 2>&1
+		# Making sure the network exists (Docker Compose refuses to use a project network without these labels)
+		docker network create \
+			--label "com.docker.compose.project=${project_name}" \
+			--label "com.docker.compose.network=default" \
+			"$network" >/dev/null 2>&1
 		# Reconnect vhost-proxy to the project network (in case vhost-proxy has been recently reset)
 		docker network connect "$network" docksal-vhost-proxy >/dev/null 2>&1
 		if [[ $? == 0 ]]; then
@@ -232,8 +235,11 @@ networks ()
 
 	while read project_name; do
 		local network="${project_name}_default"
-		# Making sure the network exists
-		docker network create "$network" >/dev/null 2>&1
+		# Making sure the network exists (Docker Compose refuses to use a project network without these labels)
+		docker network create \
+			--label "com.docker.compose.project=${project_name}" \
+			--label "com.docker.compose.network=default" \
+			"$network" >/dev/null 2>&1
 		# Reconnect vhost-proxy to the project network (in case vhost-proxy has been recently reset)
 		docker network connect "$network" docksal-vhost-proxy >/dev/null 2>&1
 		if [[ $? == 0 ]]; then
